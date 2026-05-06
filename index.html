@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHRS — Patient Health Record System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="logo">
+        <span class="logo-icon">💊</span>
+        <span class="logo-text">PHRS</span>
+    </div>
+
+    <div class="menu-section">
+        <p class="menu-label">MAIN</p>
+        <div class="menu-item active" onclick="showPage('dashboard', this)">🗂️ Dashboard</div>
+        <div class="menu-item" onclick="showPage('patients', this)">👤 Patients</div>
+        <div class="menu-item" onclick="showPage('appointments', this)">📅 Appointments</div>
+        <div class="menu-item" onclick="showPage('records', this)">📋 Records</div>
+    </div>
+
+    <div class="menu-section">
+        <p class="menu-label">CLINICAL</p>
+        <div class="menu-item" onclick="showPage('medications', this)">💊 Medications</div>
+        <div class="menu-item" onclick="showPage('labresults', this)">🧪 Lab Results</div>
+        <div class="menu-item" onclick="showPage('vitals', this)">❤️ Vitals</div>
+        <div class="menu-item" onclick="showPage('reports', this)">📊 Reports</div>
+    </div>
+
+    <div class="menu-section">
+        <p class="menu-label">ADMIN</p>
+        <div class="menu-item" onclick="showPage('billing', this)">💳 Billing</div>
+        <div class="menu-item" onclick="showPage('doctors', this)">👨‍⚕️ Doctors</div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="avatar-circle">DR</div>
+        <div>
+            <p class="footer-name">Dr. Raza</p>
+            <p class="footer-role">General Physician</p>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div>
+            <h2 id="page-title">Dashboard</h2>
+            <p id="page-date"></p>
+        </div>
+        <div class="topbar-right">
+            <input type="text" placeholder="🔍 Search patients..." id="search-input" oninput="searchPatients()">
+            <div class="notif">🔔</div>
+        </div>
+    </div>
+
+    <!-- SEARCH RESULTS -->
+    <div id="search-results" class="search-results" style="display:none;"></div>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div id="dashboard" class="page active">
+        <div class="stats-row">
+            <div class="stat-card blue">
+                <p class="stat-label">Total Patients</p>
+                <h2 id="stat-patients">0</h2>
+                <p class="stat-sub">Registered</p>
+            </div>
+            <div class="stat-card green">
+                <p class="stat-label">Appointments Today</p>
+                <h2 id="stat-appointments">0</h2>
+                <p class="stat-sub">Scheduled</p>
+            </div>
+            <div class="stat-card orange">
+                <p class="stat-label">Total Doctors</p>
+                <h2 id="stat-doctors">0</h2>
+                <p class="stat-sub">On Staff</p>
+            </div>
+            <div class="stat-card red">
+                <p class="stat-label">Lab Results</p>
+                <h2 id="stat-labs">0</h2>
+                <p class="stat-sub">Pending</p>
+            </div>
+        </div>
+
+        <div class="dash-row">
+            <div class="dash-box">
+                <div class="box-header">
+                    <h3>Recent Patients</h3>
+                    <span onclick="showPage('patients', null)" class="view-all">View all</span>
+                </div>
+                <div id="recent-patients"></div>
+            </div>
+            <div class="dash-box">
+                <div class="box-header">
+                    <h3>Upcoming Appointments</h3>
+                    <span onclick="showPage('appointments', null)" class="view-all">View all</span>
+                </div>
+                <div id="upcoming-appointments"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PATIENTS PAGE ===== -->
+    <div id="patients" class="page">
+        <div class="page-actions">
+            <button class="btn-primary" onclick="openModal('add-patient-modal')">➕ Add Patient</button>
+        </div>
+
+        <div class="data-grid" id="patients-grid"></div>
+
+        <div class="load-more-box">
+            <button class="btn-outline" onclick="loadMorePatients()">Load More Patients</button>
+        </div>
+    </div>
+
+    <!-- ===== PATIENT DETAIL PAGE ===== -->
+    <div id="patient-detail" class="page">
+        <button class="btn-back" onclick="showPage('patients', null)">← Back to Patients</button>
+        <div id="patient-detail-content"></div>
+    </div>
+
+    <!-- ===== APPOINTMENTS PAGE ===== -->
+    <div id="appointments" class="page">
+        <div class="page-actions">
+            <button class="btn-primary" onclick="openModal('add-appointment-modal')">📅 Book Appointment</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="appointments-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== RECORDS PAGE ===== -->
+    <div id="records" class="page">
+        <div class="page-actions">
+            <button class="btn-primary" onclick="openModal('add-record-modal')">➕ Add Record</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th>Date</th><th>Notes</th></tr>
+                </thead>
+                <tbody id="records-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== MEDICATIONS PAGE ===== -->
+    <div id="medications" class="page">
+        <div class="page-actions">
+            <button class="btn-primary" onclick="openModal('add-medication-modal')">➕ Add Prescription</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Patient</th><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Status</th></tr>
+                </thead>
+                <tbody id="medications-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== LAB RESULTS PAGE ===== -->
+    <div id="labresults" class="page">
+        <div class="page-actions">
+            <button class="btn-primary" onclick="openModal('add-lab-modal')">🧪 Add Lab Result</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Patient</th><th>Test</th><th>Result</th><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody id="lab-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== VITALS PAGE ===== -->
+    <div id="vitals" class="page">
+        <div class="page-actions">
+            <button class="btn-primary" onclick="openModal('add-vitals-modal')">❤️ Add Vitals</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Patient</th><th>Blood Pressure</th><th>Heart Rate</th><th>Blood Glucose</th><th>BMI</th><th>Date</th></tr>
+                </thead>
+                <tbody id="vitals-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== REPORTS PAGE ===== -->
+    <div id="reports" class="page">
+        <div class="reports-grid">
+            <div class="report-card" onclick="generateReport('patients')">
+                <h2>👤</h2><h3>Patient Report</h3><p>Total registered patients summary</p>
+            </div>
+            <div class="report-card" onclick="generateReport('appointments')">
+                <h2>📅</h2><h3>Appointment Report</h3><p>All scheduled appointments</p>
+            </div>
+            <div class="report-card" onclick="generateReport('labs')">
+                <h2>🧪</h2><h3>Lab Report</h3><p>Pending & completed lab results</p>
+            </div>
+            <div class="report-card" onclick="generateReport('billing')">
+                <h2>💳</h2><h3>Billing Report</h3><p>Invoice and payment summary</p>
+            </div>
+        </div>
+        <div id="report-output"></div>
+    </div>
+
+    <!-- ===== BILLING PAGE ===== -->
+    <div id="billing" class="page">
+        <div class="page-actions">
+            <button class="btn-primary" onclick="openModal('add-bill-modal')">💳 Add Invoice</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Patient</th><th>Service</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+                </thead>
+                <tbody id="billing-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== DOCTORS PAGE ===== -->
+    <div id="doctors" class="page">
+        <div class="page-actions">
+            <button class="btn-primary" onclick="openModal('add-doctor-modal')">➕ Add Doctor</button>
+        </div>
+        <div class="data-grid" id="doctors-grid"></div>
+    </div>
+
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Patient Modal -->
+<div id="add-patient-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header"><h3>➕ Add New Patient</h3><span onclick="closeModal('add-patient-modal')">✕</span></div>
+        <input type="text" id="p-name" placeholder="Full Name">
+        <input type="number" id="p-age" placeholder="Age">
+        <select id="p-gender"><option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
+        <input type="text" id="p-blood" placeholder="Blood Group (e.g. A+)">
+        <input type="text" id="p-contact" placeholder="Contact Number">
+        <input type="text" id="p-address" placeholder="Address">
+        <input type="text" id="p-condition" placeholder="Primary Condition">
+        <button class="btn-primary" onclick="addPatient()">Add Patient</button>
+    </div>
+</div>
+
+<!-- Add Appointment Modal -->
+<div id="add-appointment-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header"><h3>📅 Book Appointment</h3><span onclick="closeModal('add-appointment-modal')">✕</span></div>
+        <select id="a-patient"><option value="">Select Patient</option></select>
+        <select id="a-doctor"><option value="">Select Doctor</option></select>
+        <input type="date" id="a-date">
+        <input type="time" id="a-time">
+        <select id="a-status"><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+        <button class="btn-primary" onclick="addAppointment()">Book Appointment</button>
+    </div>
+</div>
+
+<!-- Add Record Modal -->
+<div id="add-record-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header"><h3>📋 Add Medical Record</h3><span onclick="closeModal('add-record-modal')">✕</span></div>
+        <select id="r-patient"><option value="">Select Patient</option></select>
+        <select id="r-doctor"><option value="">Select Doctor</option></select>
+        <input type="text" id="r-diagnosis" placeholder="Diagnosis">
+        <textarea id="r-notes" placeholder="Doctor Notes" rows="3"></textarea>
+        <input type="date" id="r-date">
+        <button class="btn-primary" onclick="addRecord()">Add Record</button>
+    </div>
+</div>
+
+<!-- Add Medication Modal -->
+<div id="add-medication-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header"><h3>💊 Add Prescription</h3><span onclick="closeModal('add-medication-modal')">✕</span></div>
+        <select id="m-patient"><option value="">Select Patient</option></select>
+        <input type="text" id="m-med" placeholder="Medication Name">
+        <input type="text" id="m-dosage" placeholder="Dosage (e.g. 500mg)">
+        <input type="text" id="m-freq" placeholder="Frequency (e.g. Twice daily)">
+        <input type="text" id="m-duration" placeholder="Duration (e.g. 7 days)">
+        <button class="btn-primary" onclick="addMedication()">Add Prescription</button>
+    </div>
+</div>
+
+<!-- Add Lab Modal -->
+<div id="add-lab-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header"><h3>🧪 Add Lab Result</h3><span onclick="closeModal('add-lab-modal')">✕</span></div>
+        <select id="l-patient"><option value="">Select Patient</option></select>
+        <input type="text" id="l-test" placeholder="Test Name">
+        <input type="text" id="l-result" placeholder="Result">
+        <input type="date" id="l-date">
+        <select id="l-status"><option>Pending</option><option>Completed</option><option>Critical</option></select>
+        <button class="btn-primary" onclick="addLab()">Add Result</button>
+    </div>
+</div>
+
+<!-- Add Vitals Modal -->
+<div id="add-vitals-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header"><h3>❤️ Add Vitals</h3><span onclick="closeModal('add-vitals-modal')">✕</span></div>
+        <select id="v-patient"><option value="">Select Patient</option></select>
+        <input type="text" id="v-bp" placeholder="Blood Pressure (e.g. 120/80)">
+        <input type="number" id="v-hr" placeholder="Heart Rate (bpm)">
+        <input type="number" id="v-glucose" placeholder="Blood Glucose (mg/dL)">
+        <input type="number" id="v-bmi" placeholder="BMI" step="0.1">
+        <button class="btn-primary" onclick="addVitals()">Add Vitals</button>
+    </div>
+</div>
+
+<!-- Add Bill Modal -->
+<div id="add-bill-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header"><h3>💳 Add Invoice</h3><span onclick="closeModal('add-bill-modal')">✕</span></div>
+        <select id="b-patient"><option value="">Select Patient</option></select>
+        <input type="text" id="b-service" placeholder="Service (e.g. Consultation)">
+        <input type="number" id="b-amount" placeholder="Amount (PKR)">
+        <select id="b-status"><option>Pending</option><option>Paid</option><option>Overdue</option></select>
+        <button class="btn-primary" onclick="addBill()">Add Invoice</button>
+    </div>
+</div>
+
+<!-- Add Doctor Modal -->
+<div id="add-doctor-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header"><h3>👨‍⚕️ Add Doctor</h3><span onclick="closeModal('add-doctor-modal')">✕</span></div>
+        <input type="text" id="d-name" placeholder="Full Name">
+        <input type="text" id="d-spec" placeholder="Specialization">
+        <input type="text" id="d-contact" placeholder="Contact Number">
+        <input type="text" id="d-email" placeholder="Email">
+        <button class="btn-primary" onclick="addDoctor()">Add Doctor</button>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
